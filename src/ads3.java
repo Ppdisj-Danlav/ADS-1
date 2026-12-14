@@ -1,3 +1,4 @@
+import java.math.BigInteger;
 import java.util.Scanner;
 
 public class ads3 {
@@ -8,21 +9,30 @@ public class ads3 {
         linearCalls++;
         if (m == 1) return 0;
         if (n == 0) return 1;
-        long base = ((a % m) + m) % m;
-        return (base * powLinear(a, n - 1, m)) % m;
+
+        BigInteger mod = BigInteger.valueOf(m);
+        BigInteger base = BigInteger.valueOf(a).mod(mod);
+        long rest = powLinear(a, n - 1, m);
+
+        return base.multiply(BigInteger.valueOf(rest)).mod(mod).longValue();
     }
 
     static long powFast(long a, long n, long m) {
         fastCalls++;
         if (m == 1) return 0;
         if (n == 0) return 1;
+
+        BigInteger mod = BigInteger.valueOf(m);
         long half = powFast(a, n / 2, m);
-        long res = (half * half) % m;
+        BigInteger halfBi = BigInteger.valueOf(half);
+        BigInteger res = halfBi.multiply(halfBi).mod(mod);
+
         if (n % 2 != 0) {
-            long base = ((a % m) + m) % m;
-            res = (res * base) % m;
+            BigInteger base = BigInteger.valueOf(a).mod(mod);
+            res = res.multiply(base).mod(mod);
         }
-        return res;
+
+        return res.longValue();
     }
 
     public static void main(String[] args) {
@@ -41,13 +51,9 @@ public class ads3 {
         long fastResult = powFast(a, n, m);
         System.out.println("Fast: " + fastResult + " (Calls: " + fastCalls + ")");
 
-        if (n <= 20000) {
-            linearCalls = 0;
-            long linearResult = powLinear(a, n, m);
-            System.out.println("Linear: " + linearResult + " (Calls: " + linearCalls + ")");
-        } else {
-            System.out.println("Linear skipped for large n");
-        }
+        linearCalls = 0;
+        long linearResult = powLinear(a, n, m);
+        System.out.println("Linear: " + linearResult + " (Calls: " + linearCalls + ")");
 
         scanner.close();
     }
